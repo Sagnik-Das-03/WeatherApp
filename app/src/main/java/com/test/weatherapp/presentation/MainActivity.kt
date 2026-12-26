@@ -10,22 +10,25 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.CircularProgressIndicator
-import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
@@ -58,91 +61,59 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             WeatherAppTheme {
-                val backgroundColor =
-                    viewModel.state.weatherInfo?.currentWeatherData?.weatherType?.color
-                val screenheight = LocalConfiguration.current.screenHeightDp
                 val screenwidth = LocalConfiguration.current.screenWidthDp
-                val view = LocalView.current
-                val isDarkMod = isSystemInDarkTheme()
 
                 HideSystemBars(context = LocalContext.current)
-                Box(
-                    modifier = Modifier.fillMaxSize()
+                val context = LocalContext.current
+                val city = viewModel.selectedCity?.name ?: remember(viewModel.lat, viewModel.lng) {
+                    getCityName(context, viewModel.lat, viewModel.lng)
+                }
+                // The background takes the colour of the current weather
+                val tint by animateColorAsState(
+                    targetValue = viewModel.state.weatherInfo?.currentWeatherData?.weatherType?.color
+                        ?: Color(0xFF2B5C9E),
+                    animationSpec = tween(durationMillis = 800)
+                )
+                val error = viewModel.state.error ?: viewModel.weekstate.error
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            brush = Brush.verticalGradient(
+                                colors = listOf(tint, lerp(tint, Color.Black, 0.6f))
+                            )
+                        )
+                        .verticalScroll(rememberScrollState())
+                        .padding(16.dp)
                 ) {
-                    val city = getCityName(
-                        context = LocalContext.current,
-                        latitude = viewModel.lat,
-                        longitude = viewModel.lng
+                    LocationSearch(
+                        state = viewModel.search,
+                        onQueryChange = viewModel::searchCities,
+                        onCityClick = viewModel::showCity,
+                        onCurrentLocationClick = { viewModel.showCity(null) }
                     )
-
                     if (viewModel.state.isLoading || viewModel.weekstate.isLoading) {
                         CircularProgressIndicator(
-                            modifier = Modifier.align(Alignment.Center)
+                            color = Color.White,
+                            modifier = Modifier
+                                .align(Alignment.CenterHorizontally)
+                                .padding(top = 160.dp)
                         )
-                    } else if (!(viewModel.state.isLoading) || !(viewModel.weekstate.isLoading)) {
-
-                        Row(
-                            modifier = Modifier.fillMaxSize()
-                        ) {
-                            Column(
-                                verticalArrangement = Arrangement.Top,
-                                horizontalAlignment = Alignment.Start,
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .weight(1f)
-                                    .background(
-                                        brush = Brush.linearGradient(
-                                            colors = listOf(
-                                                backgroundColor ?: Color.White,
-                                                Color.DarkGray
-                                            )
-                                        )
-                                    )
-                            ) {
-                                WeatherLocationCard(
-                                    city = city,
-                                    state = viewModel.state,
-                                    screenheight = screenheight,
-                                    screenwidth = screenwidth
-                                )
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.Center
-                                ) {
-                                    WeatherCard(
-                                        screenHeight = screenheight,
-                                        screenWidth = screenwidth,
-                                        state = viewModel.state,
-                                        backgroundColor = Color.Black.copy(alpha = 0.15f)
-                                    )
-                                    WeeklyWeatherForecast(
-                                        screenheight = screenheight,
-                                        screenwidth = screenwidth,
-                                        state = viewModel.weekstate,
-                                        bgColor = backgroundColor
-                                    )
-                                }
-                                Spacer(modifier = Modifier.height(16.dp))
-                                WeatherForecast(state = viewModel.state, screenheight = screenheight, screenwidth = screenwidth)
-                            }
-                        }
+                    } else if (error != null) {
+                        Text(
+                            text = error,
+                            color = Color.White,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 160.dp)
+                        )
                     } else {
-                        viewModel.state.error?.let { error ->
-                            Text(
-                                text = error,
-                                color = Color.Red,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.align(Alignment.Center)
-                            )
-                        }
-                        viewModel.weekstate.error?.let { error ->
-                            Text(
-                                text = error,
-                                color = Color.Red,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.align(Alignment.Center)
-                            )
-                        }
+                        WeatherLocationCard(city = city, state = viewModel.state)
+                        WeatherCard(state = viewModel.state, screenWidth = screenwidth)
+                        WeatherForecast(state = viewModel.state)
+                        WeeklyWeatherForecast(state = viewModel.weekstate)
                     }
                 }
             }
