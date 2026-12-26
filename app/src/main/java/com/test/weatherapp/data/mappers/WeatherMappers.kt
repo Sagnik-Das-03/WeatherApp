@@ -10,6 +10,8 @@ import com.test.weatherapp.domain.weather.WeatherWeeklyData
 import com.test.weatherapp.domain.weather.WeatherWeeklyInfo
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.ZoneOffset
+import java.time.temporal.ChronoUnit
 import java.time.format.DateTimeFormatter
 
 private data class IndexedWeatherData(
@@ -50,11 +52,11 @@ fun WeatherDto.toWeatherInfo(): WeatherInfo {
     val timeZone = timeZone
     val timezoneAbbr =timeZoneAbbr
     val offset = offset
-    val now = LocalDateTime.now()
-    val currentWeatherData = weatherDataMap[0]?.find {
-        val hour = if(now.minute < 30) now.hour else now.hour + 1
-        it.time.hour == hour
-    }
+    // The clock of the place being shown, which may not be the phone's
+    val now = LocalDateTime.now(ZoneOffset.ofTotalSeconds(offset.toInt()))
+    // Nearest full hour. After 23:30 that is midnight of the next day.
+    val nearestHour = now.plusMinutes(30).truncatedTo(ChronoUnit.HOURS)
+    val currentWeatherData = weatherDataMap.values.flatten().find { it.time == nearestHour }
     return WeatherInfo(
         weatherDataPerDay = weatherDataMap,
         currentWeatherData = currentWeatherData,
@@ -87,7 +89,7 @@ fun Daily.toWeeklyWeatherDataMap():  Map<Int, List<WeatherWeeklyData>> {
 
 fun WeatherDto.toWeatherWeekInfo(): WeatherWeeklyInfo {
     val weatherDataWeelyMap = weatherWeekData.toWeeklyWeatherDataMap()
-    val now = LocalDate.now()
+    val now = LocalDate.now(ZoneOffset.ofTotalSeconds(offset.toInt()))
     val currentWeatherData = weatherDataWeelyMap[0]?.find {
         val day = if(now.dayOfWeek.value < 3) now.dayOfWeek.value else now.dayOfWeek.value + 1
         it.time.dayOfWeek.value == day

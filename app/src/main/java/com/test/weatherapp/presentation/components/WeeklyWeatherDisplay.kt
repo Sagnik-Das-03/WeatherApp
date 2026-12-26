@@ -1,15 +1,10 @@
 package com.test.weatherapp.presentation.components
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -18,69 +13,50 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.test.weatherapp.domain.weather.WeatherWeeklyData
 import java.time.format.DateTimeFormatter
 
 @Composable
 fun WeeklyWeatherDisplay(
-    screenheight: Int,
-    screenwidth: Int,
     weatherWeeklyData: WeatherWeeklyData,
-    modifier: Modifier = Modifier,
-    textColor: Color = Color.White
+    modifier: Modifier = Modifier
 ) {
-    val formattedTime = remember(weatherWeeklyData) {
-        weatherWeeklyData.time.format(
-            DateTimeFormatter.ofPattern("dd MMMM yyyy")
-        )
+    val day = remember(weatherWeeklyData) {
+        weatherWeeklyData.time.format(DateTimeFormatter.ofPattern("EEE, d MMM"))
     }
-    Column(
+    Row(
         modifier = modifier
-            .background(
-                Color.Black.copy(alpha = 0.3f),
-                RoundedCornerShape(12.dp)
-            )
-            .padding(12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceBetween
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = formattedTime,
-            style = MaterialTheme.typography.caption.copy(fontWeight = FontWeight.Bold, color = Color.LightGray)
+            text = day,
+            color = Color.White,
+            style = MaterialTheme.typography.body1,
+            modifier = Modifier.weight(1f)
         )
-        Spacer(modifier = Modifier.height(4.dp))
         Image(
             painter = painterResource(id = weatherWeeklyData.weatherType.iconRes),
-            contentDescription = null,
-            modifier = Modifier.size((screenwidth*0.1).dp)
+            contentDescription = weatherWeeklyData.weatherType.weatherDesc,
+            modifier = Modifier.size(32.dp)
         )
         Text(
-            text = buildAnnotatedString {
-                withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)){
-                    append("Max Temp\n")
-                }
-                append("${weatherWeeklyData.apparent_temperature_max}°C")
-            },
-            style = MaterialTheme.typography.caption.copy(color = textColor, fontWeight = FontWeight.Light)
+            text = "${weatherWeeklyData.apparent_temperature_max}°",
+            color = Color.White,
+            style = MaterialTheme.typography.body1.copy(fontWeight = FontWeight.Bold),
+            textAlign = TextAlign.End,
+            modifier = Modifier.weight(0.6f)
         )
-        Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = buildAnnotatedString {
-                withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)){
-                    append("Min Temp\n")
-                }
-                append("${weatherWeeklyData.apparent_temperature_min}°C")
-            },
-            style = MaterialTheme.typography.caption.copy(color = textColor, fontWeight = FontWeight.Light)
+            text = "${weatherWeeklyData.apparent_temperature_min}°",
+            color = Color.White.copy(alpha = 0.7f),
+            style = MaterialTheme.typography.body1,
+            textAlign = TextAlign.End,
+            modifier = Modifier.weight(0.6f)
         )
-
-        Spacer(modifier = Modifier.height(4.dp))
     }
-    Spacer(modifier = Modifier.height(8.dp))
 }

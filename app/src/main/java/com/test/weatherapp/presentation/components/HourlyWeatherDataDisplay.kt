@@ -22,7 +22,6 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun HourlyWeatherDataDisplay(
-    screenheight: Int,
     screenWidth: Int,
     value: Int,
     type: String,

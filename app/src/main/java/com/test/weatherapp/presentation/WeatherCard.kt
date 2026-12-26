@@ -24,19 +24,15 @@ import com.test.weatherapp.presentation.components.HourlyWeatherDataDisplay
 
 @Composable
 fun WeatherCard(
-    screenHeight: Int,
     screenWidth: Int,
     state: WeatherState,
-    backgroundColor: Color,
     modifier: Modifier = Modifier
 ) {
     state.weatherInfo?.currentWeatherData?.let { data ->
         Box(
             modifier = modifier
-                .height((screenHeight * 0.7).dp)
-                .width((screenWidth * 0.75).dp)
-                .padding(16.dp)
-                .background(color = backgroundColor, shape = RoundedCornerShape(10.dp))
+                .fillMaxWidth()
+                .background(color = Color.Black.copy(alpha = 0.2f), shape = RoundedCornerShape(16.dp))
         ) {
             Column(
                 modifier = Modifier
@@ -64,11 +60,11 @@ fun WeatherCard(
                     style = MaterialTheme.typography.h6,
                     modifier = Modifier.align(Alignment.Start),
                     color = Color.White)
-                Spacer(modifier = Modifier.height(32.dp))
+                Spacer(modifier = Modifier.height(16.dp))
                 Image(
                     painter = painterResource(id = data.weatherType.iconRes),
                     contentDescription = null,
-                    modifier = Modifier.width((screenWidth*0.4).dp)
+                    modifier = Modifier.width((screenWidth * 0.35).dp)
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
@@ -82,7 +78,7 @@ fun WeatherCard(
                     fontSize = 20.sp,
                     color = Color.White
                 )
-                Spacer(modifier = Modifier.height(32.dp))
+                Spacer(modifier = Modifier.height(24.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceAround
@@ -94,7 +90,6 @@ fun WeatherCard(
                         icon = ImageVector.vectorResource(id = R.drawable.ic_pressure),
                         iconTint = Color.White,
                         textStyle = MaterialTheme.typography.subtitle1,
-                        screenheight = screenHeight,
                         screenWidth = screenWidth
                     )
                     HourlyWeatherDataDisplay(
@@ -104,7 +99,6 @@ fun WeatherCard(
                         icon = ImageVector.vectorResource(id = R.drawable.ic_drop),
                         iconTint = Color.White,
                         textStyle = MaterialTheme.typography.subtitle1,
-                        screenheight = screenHeight,
                         screenWidth = screenWidth
                     )
                     HourlyWeatherDataDisplay(
@@ -114,8 +108,7 @@ fun WeatherCard(
                         icon = ImageVector.vectorResource(id = R.drawable.ic_wind),
                         iconTint = Color.White,
                         textStyle = MaterialTheme.typography.subtitle1,
-                        screenWidth = screenWidth,
-                        screenheight = screenHeight
+                        screenWidth = screenWidth
                     )
                 }
             }
